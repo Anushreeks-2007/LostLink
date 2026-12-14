@@ -1,4 +1,105 @@
-<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title th:text="${item.title} + ' | LostLink'"></title><link rel="stylesheet" href="/css/style.css"></head><body><div th:replace="~{fragments :: nav}"></div><main class="detailwrap"><a class="textlink" href="/">← Back to listings</a><div class="detail panel"><div class="detailphoto" th:if="${item.imageUrl != null and !item.imageUrl.isBlank()}"><img th:src="${item.imageUrl}" alt="Item photo"></div><div class="detailcontent"><div class="tags"><span class="tag" th:text="${item.itemType}"></span><span class="tag soft" th:text="${item.category}"></span><span class="tag soft" th:text="${item.status}"></span></div><h1 th:text="${item.title}"></h1><p th:text="${item.description}"></p><div class="detailfacts"><p><b>Location</b><br><span th:text="${item.location ?: 'Not specified'}"></span></p><p><b>Date</b><br><span th:text="${item.incidentDate ?: 'Not specified'}"></span></p><p><b>Reported by</b><br><span th:text="${item.reporter.name}"></span></p><p th:if="${item.contactInfo != null and !item.contactInfo.isBlank()}"><b>Contact</b><br><span th:text="${item.contactInfo}"></span></p></div>
-<div class="notice" th:if="${param.created}">Your report has been published.</div><div class="notice" th:if="${param.claimSubmitted}">Your claim has been submitted for admin review.</div>
-<div th:if="${item.itemType == 'FOUND' and !isOwner and item.status == 'OPEN'}"><h3>Is this yours?</h3><form th:action="@{/items/{id}/claim(id=${item.id})}" th:object="${claim}" method="post"><textarea th:field="*{message}" rows="3" required placeholder="Describe a detail that helps verify ownership."></textarea><button class="btn" th:disabled="${alreadyClaimed}">Submit recovery claim</button><small th:if="${alreadyClaimed}">You already have a pending claim for this item.</small></form></div>
-</div></div></main></body></html>
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title th:text="${item.title} + ' | LostLink'"></title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+<div th:replace="~{fragments :: nav}"></div>
+
+<main class="detailwrap">
+
+    <a class="textlink" href="/">← Back to listings</a>
+
+    <div class="detail panel">
+
+        <div class="detailphoto"
+             th:if="${item.imageUrl != null and !item.imageUrl.isBlank()}">
+            <img th:src="${item.imageUrl}" alt="Item photo">
+        </div>
+
+        <div class="detailcontent">
+
+            <div class="tags">
+                <span class="tag" th:text="${item.itemType}"></span>
+                <span class="tag soft" th:text="${item.category}"></span>
+                <span class="tag soft" th:text="${item.status}"></span>
+            </div>
+
+            <h1 th:text="${item.title}"></h1>
+            <p th:text="${item.description}"></p>
+
+            <div class="detailfacts">
+
+                <p><b>Location</b><br>
+                    <span th:text="${item.location ?: 'Not specified'}"></span>
+                </p>
+
+                <p><b>Date</b><br>
+                    <span th:text="${item.incidentDate ?: 'Not specified'}"></span>
+                </p>
+
+                <p><b>Reported by</b><br>
+                    <span th:text="${item.reporter.name}"></span>
+                </p>
+
+                <p th:if="${item.contactInfo != null and !item.contactInfo.isBlank()}">
+                    <b>Contact</b><br>
+                    <span th:text="${item.contactInfo}"></span>
+                </p>
+
+            </div>
+
+            <div class="notice" th:if="${param.created}">
+                Your report has been published.
+            </div>
+
+            <div class="notice" th:if="${param.claimSubmitted}">
+                Your claim has been submitted successfully for admin review.
+            </div>
+
+            <div th:if="${!isOwner and item.status == 'OPEN'}">
+
+                <h3>Is this your item?</h3>
+
+                <p>
+                    If you believe this item belongs to you,
+                    submit a claim with details to verify ownership.
+                </p>
+
+                <form th:action="@{/items/{id}/claim(id=${item.id})}"
+                      th:object="${claim}"
+                      method="post">
+
+                    <textarea th:field="*{message}"
+                              rows="4"
+                              required
+                              placeholder="Describe the item and mention specific details that prove it belongs to you.">
+                    </textarea>
+
+                    <button class="btn"
+                            type="submit"
+                            th:disabled="${alreadyClaimed}">
+                        Claim This Item
+                    </button>
+
+                    <small th:if="${alreadyClaimed}">
+                        You already have a pending claim for this item.
+                    </small>
+
+                </form>
+
+            </div>
+
+        </div>
+    </div>
+
+</main>
+
+</body>
+</html>
